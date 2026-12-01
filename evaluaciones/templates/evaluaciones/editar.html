@@ -1,0 +1,67 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ARKA | Editar evaluación</title>
+
+    <link rel="stylesheet"
+          href="{% static 'evaluaciones/css/estilos.css' %}">
+
+</head>
+
+<body>
+
+    <header>
+
+        <div class="logo">
+
+            <img src="{% static 'evaluaciones/img/angel.jpeg' %}"
+                 alt="Logo ARKA"
+                 class="logo-arka">
+
+            <h1>ARKA</h1>
+
+        </div>
+
+    </header>
+
+    <main style="display: flex; justify-content: center;">
+
+        <section class="contenedor" style="max-width: 650px;">
+
+            <h2>Editar evaluación emocional</h2>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {{ formulario.as_p }}
+
+                <button type="submit">
+                    Actualizar evaluación
+                </button>
+
+                <a class="btn-editar"
+                   href="{% url 'evaluacion_web' %}">
+
+                    Volver
+
+                </a>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

@@ -1,0 +1,224 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ARKA | Evaluación emocional</title>
+
+    <link rel="stylesheet"
+          href="{% static 'evaluaciones/css/estilos.css' %}">
+
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+
+        <img src="{% static 'evaluaciones/img/angel.jpeg' %}"
+             alt="Logo ARKA"
+             class="logo-arka"
+             width="45"
+             height="45">
+
+        <h1>ARKA</h1>
+
+    </div>
+
+    <p>Aplicación para la prevención del suicidio</p>
+
+</header>
+
+    <main>
+
+        <section class="contenedor">
+
+            <h2>Evaluación Emocional</h2>
+
+            {% if messages %}
+
+    {% for mensaje in messages %}
+
+        <div class="mensaje-exito">
+            {{ mensaje }}
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+{{ formulario.errors }}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <label for="usuario">Usuario</label>
+
+                <input type="text"
+                       id="usuario"
+                       name="usuario"
+                       required>
+
+
+                <label for="profesional">Profesional</label>
+
+                <input type="text"
+                       id="profesional"
+                       name="profesional"
+                       required>
+
+
+                <label for="estado_afectivo">
+                    Estado afectivo
+                </label>
+
+                <input type="text"
+                       id="estado_afectivo"
+                       name="estado_afectivo"
+                       required>
+
+
+                <label for="nivel_riesgo">
+                    Nivel de riesgo
+                </label>
+
+                <select id="nivel_riesgo"
+                        name="nivel_riesgo"
+                        required>
+
+                    <option value="">
+                        Seleccionar nivel de riesgo
+                    </option>
+
+                    <option value="Bajo">Bajo</option>
+
+                    <option value="Moderado">
+                        Moderado
+                    </option>
+
+                    <option value="Alto">Alto</option>
+
+                    <option value="Crítico">Crítico</option>
+
+                </select>
+
+
+                <label for="necesidades_detectadas">
+                    Necesidades detectadas
+                </label>
+
+                <textarea id="necesidades_detectadas"
+                          name="necesidades_detectadas"
+                          rows="4"
+                          required></textarea>
+
+
+                <label for="observaciones">
+                    Observaciones
+                </label>
+
+                <textarea id="observaciones"
+                          name="observaciones"
+                          rows="4"
+                          required></textarea>
+
+
+                <label for="recomendaciones">
+                    Recomendaciones
+                </label>
+
+                <textarea id="recomendaciones"
+                          name="recomendaciones"
+                          rows="4"
+                          required></textarea>
+
+
+                <button type="submit">
+                    Guardar evaluación
+                </button>
+
+            </form>
+
+        </section>
+        <section class="registros">
+
+    <h2>Evaluaciones registradas</h2>
+
+    {% for evaluacion in evaluaciones %}
+
+        <article class="tarjeta">
+
+            <h3>{{ evaluacion.usuario }}</h3>
+
+            <p>
+                <strong>Profesional:</strong>
+                {{ evaluacion.profesional }}
+            </p>
+
+            <p>
+                <strong>Estado afectivo:</strong>
+                {{ evaluacion.estado_afectivo }}
+            </p>
+
+            <p>
+                <strong>Nivel de riesgo:</strong>
+                {{ evaluacion.nivel_riesgo }}
+            </p>
+
+            <p>
+                <strong>Necesidades detectadas:</strong>
+                {{ evaluacion.necesidades_detectadas }}
+            </p>
+
+            <p>
+                <strong>Observaciones:</strong>
+                {{ evaluacion.observaciones }}
+            </p>
+
+            <p>
+                <strong>Recomendaciones:</strong>
+                {{ evaluacion.recomendaciones }}
+            </p>
+
+            <p>
+                <strong>Fecha:</strong>
+                {{ evaluacion.fecha_registro }}
+            </p>
+
+            <a class="btn-editar"
+               href="{% url 'editar_evaluacion' evaluacion.id %}">
+
+                Editar evaluación
+
+            </a>
+
+        </article>
+
+    {% empty %}
+
+        <p>No hay evaluaciones registradas.</p>
+
+    {% endfor %}
+
+</section>
+
+    </main>
+
+    <footer>
+
+        <p>ARKA © 2026</p>
+
+    </footer>
+
+</body>
+
+</html>
