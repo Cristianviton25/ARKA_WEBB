@@ -14,10 +14,8 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 
-# Ruta principal del proyecto
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Cargar las variables de entorno
 load_dotenv(BASE_DIR / '.env')
 
 
@@ -25,10 +23,10 @@ load_dotenv(BASE_DIR / '.env')
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-4v18(xj$g(*i!x@1$av=g6$nb!#!7h8bfz$0e(v#$(w*u8$_3g'
+SECRET_KEY = os.environ['SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
 ALLOWED_HOSTS = [
     'localhost',
