@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import dj_database_url
 from dotenv import load_dotenv
 
 
@@ -13,7 +14,7 @@ load_dotenv(BASE_DIR / '.env')
 
 
 # ==================================================
-# CONFIGURACIÓN DE SEGURIDAD
+# SEGURIDAD
 # ==================================================
 
 SECRET_KEY = os.environ['SECRET_KEY']
@@ -29,33 +30,19 @@ ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
     '10.0.2.2',
-    '10.3.46.20',
-    '192.168.101.8',
-    '172.20.10.2',
 ]
 
-# Dominio de Render
 RENDER_HOST = os.getenv('RENDER_EXTERNAL_HOSTNAME')
-
-# Dominio de Railway
-RAILWAY_HOST = os.getenv('RAILWAY_PUBLIC_DOMAIN')
 
 CSRF_TRUSTED_ORIGINS = []
 
-for host in [RENDER_HOST, RAILWAY_HOST]:
+if RENDER_HOST:
 
-    if host:
+    ALLOWED_HOSTS.append(RENDER_HOST)
 
-        ALLOWED_HOSTS.append(host)
-
-        CSRF_TRUSTED_ORIGINS.append(
-            f'https://{host}'
-        )
-
-
-# Seguridad para servidores en la nube
-
-if RENDER_HOST or RAILWAY_HOST:
+    CSRF_TRUSTED_ORIGINS.append(
+        f'https://{RENDER_HOST}'
+    )
 
     SECURE_PROXY_SSL_HEADER = (
         'HTTP_X_FORWARDED_PROTO',
@@ -100,7 +87,6 @@ MIDDLEWARE = [
 
     'django.middleware.security.SecurityMiddleware',
 
-    # Archivos estáticos para Railway y Render
     'whitenoise.middleware.WhiteNoiseMiddleware',
 
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -126,7 +112,7 @@ ROOT_URLCONF = 'arka.urls'
 
 
 # ==================================================
-# CONFIGURACIÓN DE PLANTILLAS HTML
+# PLANTILLAS HTML
 # ==================================================
 
 TEMPLATES = [
@@ -158,41 +144,61 @@ TEMPLATES = [
 
 
 # ==================================================
-# CONFIGURACIÓN WSGI
+# WSGI
 # ==================================================
 
 WSGI_APPLICATION = 'arka.wsgi.application'
 
 
 # ==================================================
-# BASE DE DATOS MYSQL
+# BASE DE DATOS POSTGRESQL
 # ==================================================
 
-DATABASES = {
+DATABASE_URL = os.getenv('DATABASE_URL')
 
-    'default': {
+if DATABASE_URL:
 
-        'ENGINE': 'django.db.backends.mysql',
+    # PostgreSQL en Render
 
-        'NAME': os.environ['DB_NAME'],
+    DATABASES = {
 
-        'USER': os.environ['DB_USER'],
+        'default': dj_database_url.parse(
 
-        'PASSWORD': os.environ['DB_PASSWORD'],
+            DATABASE_URL,
 
-        'HOST': os.environ['DB_HOST'],
+            conn_max_age=600,
 
-        'PORT': os.getenv('DB_PORT', '3306'),
+            conn_health_checks=True,
 
-        'OPTIONS': {
+            ssl_require=True,
 
-            'charset': 'utf8mb4',
-
-        },
+        )
 
     }
 
-}
+else:
+
+    # PostgreSQL local
+
+    DATABASES = {
+
+        'default': {
+
+            'ENGINE': 'django.db.backends.postgresql',
+
+            'NAME': os.environ['DB_NAME'],
+
+            'USER': os.environ['DB_USER'],
+
+            'PASSWORD': os.environ['DB_PASSWORD'],
+
+            'HOST': os.getenv('DB_HOST', 'localhost'),
+
+            'PORT': os.getenv('DB_PORT', '5432'),
+
+        }
+
+    }
 
 
 # ==================================================
@@ -234,15 +240,13 @@ USE_TZ = True
 
 
 # ==================================================
-# ARCHIVOS ESTÁTICOS: CSS, IMÁGENES Y JAVASCRIPT
+# ARCHIVOS ESTÁTICOS
 # ==================================================
 
 STATIC_URL = '/static/'
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-
-# WhiteNoise para producción
 
 if not DEBUG:
 
@@ -264,14 +268,14 @@ if not DEBUG:
 
 
 # ==================================================
-# CONFIGURACIÓN DE LA CLAVE PRIMARIA
+# CLAVE PRIMARIA
 # ==================================================
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 # ==================================================
-# CONFIGURACIÓN DE DJANGO REST FRAMEWORK
+# DJANGO REST FRAMEWORK
 # ==================================================
 
 REST_FRAMEWORK = {
@@ -294,7 +298,7 @@ REST_FRAMEWORK = {
 
 
 # ==================================================
-# AUTENTICACIÓN DE LA PÁGINA WEB
+# AUTENTICACIÓN
 # ==================================================
 
 LOGIN_URL = '/admin/login/'
